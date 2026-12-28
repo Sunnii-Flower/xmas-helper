@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xmas Event Helper</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500&family=Sarabun:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f3f6f3;--card:#fff;--text:#1d2a23;--muted:#5d6b63;--line:#d5ded7;--red:#8c1c24;--green:#14452f;--gold:#d9a84e;--head:#14452f}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1f17;--card:#142c21;--text:#eef3ee;--muted:#a6b8ac;--line:#2b4a3a;--red:#a92a33;--green:#2c7452;--head:#e8c47c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Sarabun,sans-serif}
+header{background:var(--red);color:#fff;text-align:center;padding:24px 16px;border-bottom:8px solid transparent;border-image:repeating-linear-gradient(135deg,#fff 0 10px,var(--green) 10px 20px) 8}
+h1,h2,h3{font-family:Mitr,sans-serif;font-weight:500;margin:0}
+h2{color:var(--head);font-size:1.15rem;margin-bottom:10px}
+header p{margin:4px 0 0}
+main{max-width:760px;margin:auto;padding:16px}
+nav{display:flex;gap:8px}
+button{font:600 1rem Sarabun,sans-serif;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:8px 14px}
+button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+nav button{flex:1}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+input[type=number]{display:block;width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.item input{width:20px;height:20px;accent-color:var(--red);flex:none}
+.item span{flex:1}
+.item b{color:var(--head);white-space:nowrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{background:var(--green);color:#fff;font-weight:600}
+.bar{position:relative;height:28px;border-radius:14px;background:var(--bg);border:2px solid var(--line);overflow:hidden;margin:8px 0}
+.bar i{position:absolute;inset:0 auto 0 0;transition:width .3s}
+#barPlus{background:var(--gold);opacity:.6}
+#barNow{background:repeating-linear-gradient(135deg,var(--red) 0 12px,#e9d9d6 12px 20px)}
+.pct{font:500 1.8rem Mitr,sans-serif;color:var(--head)}
+.muted{color:var(--muted);font-size:.9rem;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.result{text-align:center;font:500 1.5rem Mitr,sans-serif;color:var(--head)}
+.reset{margin-top:14px;color:#fff;background:var(--red);border-color:var(--red)}
+[hidden]{display:none}
+.help{position:fixed;right:14px;bottom:14px;text-align:right}
+.help summary{list-style:none;display:inline-block;cursor:pointer;background:var(--green);color:#fff;border:2px solid var(--gold);border-radius:20px;padding:6px 14px;font-weight:600;font-size:.9rem}
+.help summary::-webkit-details-marker{display:none}
+.help div{position:absolute;right:0;bottom:calc(100% + 8px);width:230px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.help a{display:block;margin-top:8px;color:var(--head);font-weight:600}
+main{padding-bottom:80px}
+</style>
+</head>
+<body>
+<header><h1>🎄 Xmas Event Helper</h1><p>by Pavlova Flower</p></header>
+<main>
+<nav>
+  <button id="tabCandy" aria-pressed="true">🍬 Candy Calculator</button>
+  <button id="tabMeat" aria-pressed="false">🍖 Meat Splitter</button>
+</nav>
+
+<div id="candy">
+  <section>
+    <h2>ของที่มีตอนนี้</h2>
+    <div class="inputs">
+      <label>Candy<input type="number" id="haveCandy" min="0" placeholder="0"></label>
+      <label>เนื้อหมูป่า<input type="number" id="haveMeat" min="0" placeholder="0"></label>
+      <label>เบอร์รี่ป่า<input type="number" id="haveBerry" min="0" placeholder="0"></label>
+    </div>
+    <p class="muted">เนื้อหมูป่า 5 + เบอร์รี่ป่า 10 = ถุงคริสต์มาส 1 ถุง ได้ 5–10 candy</p>
+  </section>
+  <section>
+    <h2>เลือกของที่อยากแลก</h2>
+    <div id="items"></div>
+  </section>
+  <section aria-live="polite">
+    <h2>เป้าหมายของคุณ</h2>
+    <div id="goal" hidden>
+      <div class="pct" id="pct"></div>
+      <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="barPlus"></i><i id="barNow"></i></div>
+      <p class="muted" id="goalText"></p>
+      <div class="scroll"><table>
+        <thead><tr><th>ที่ต้องหาเพิ่ม</th><th>Min (ดวงดี)</th><th>เฉลี่ย</th><th>Max (ดวงแย่)</th></tr></thead>
+        <tbody id="need"></tbody>
+      </table></div>
+      <p class="muted">“เนื้อ / เบอร์รี่ที่ขาด” หักของที่มีอยู่แล้ว ค่าเฉลี่ยคิดที่ 7.5 candy ต่อถุง</p>
+    </div>
+    <p id="empty">ติ๊กเลือกของอย่างน้อย 1 ชิ้นเพื่อดูผลคำนวณ</p>
+  </section>
+  <section>
+    <h2>ตารางทุกไอเทม (เริ่มจากศูนย์)</h2>
+    <p class="muted">แต่ละช่อง: ถุง / เนื้อหมูป่า / เบอร์รี่ป่า</p>
+    <div class="scroll"><table>
+      <thead><tr><th>ไอเทม</th><th>Min</th><th>เฉลี่ย</th><th>Max</th></tr></thead>
+      <tbody id="ref"></tbody>
+    </table></div>
+  </section>
+  <button class="reset" id="resetCandy">รีเซ็ต Candy Calculator</button>
+</div>
+
+<div id="meat" hidden>
+  <section>
+    <h2>จำนวนเนื้อหมูป่า</h2>
+    <div class="chips" id="meatChips"></div>
+    <label>หรือใส่เอง<input type="number" id="total" min="0" placeholder="เช่น 42"></label>
+  </section>
+  <section>
+    <h2>จำนวนคนที่หาร</h2>
+    <div class="chips" id="peopleChips"></div>
+    <label>หรือใส่เอง<input type="number" id="people" min="1" placeholder="เช่น 8"></label>
+  </section>
+  <section aria-live="polite">
+    <div class="result" id="split"></div>
+    <p class="muted" id="splitNote" style="text-align:center"></p>
+  </section>
+  <button class="reset" id="resetMeat">รีเซ็ต Meat Splitter</button>
+</div>
+</main>
+<details class="help">
+  <summary>Help &amp; Feedback</summary>
+  <div>
+    ติดต่อหรือแจ้งปัญหาได้ที่
+    <a href="https://www.facebook.com/profile.php?id=61591106486169" target="_blank" rel="noopener">Facebook: Ren Flower</a>
+    <a href="https://ptb.discord.com/users/973923924662427718" target="_blank" rel="noopener">Discord</a>
+  </div>
+</details>
+<script>
+const ITEMS = [
+  ['ไม้กายสิทธิ์', 500],
+  ['ผ้าคลุม Xmas Cloack Casual', 600],
+  ['ผ้าคลุม Xmas Cloack : House', 700],
+  ['ผ้าคลุม Xmas Cloack Black : House', 700],
+  ['ผ้าคลุม Xmas Cloack Whaite: House', 700]
+];
+const RATES = [10, 7.5, 5]; // Min, เฉลี่ย, Max ของจำนวนถุง
+const $ = id => document.getElementById(id);
+const num = id => Math.max(0, Math.floor(Number($(id).value) || 0));
+const fmt = n => n.toLocaleString('en-US');
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+}
+function save(key, data) {
+  try { localStorage.setItem(key, JSON.stringify(data)); } catch {}
+}
+
+// ---------- Candy ----------
+$('items').innerHTML = ITEMS.map(([name, cost], i) =>
+  `<label class="item"><input type="checkbox" value="${i}"><span>${name}</span><b>${cost} 🍬</b></label>`).join('');
+const boxes = [...document.querySelectorAll('#items input')];
+
+$('ref').innerHTML = ITEMS.map(([name, cost]) =>
+  `<tr><td>${name}</td>${RATES.map(r => {
+    const bags = Math.ceil(cost / r);
+    return `<td><b>${bags}</b> / ${fmt(bags * 5)} / ${fmt(bags * 10)}</td>`;
+  }).join('')}</tr>`).join('');
+
+function calc() {
+  const candy = num('haveCandy'), meat = num('haveMeat'), berry = num('haveBerry');
+  const picked = boxes.filter(b => b.checked).map(b => +b.value);
+  save('xmas-candy', { candy: $('haveCandy').value, meat: $('haveMeat').value, berry: $('haveBerry').value, picked });
+  $('goal').hidden = !picked.length;
+  $('empty').hidden = !!picked.length;
+  if (!picked.length) return;
+
+  const cost = picked.reduce((sum, i) => sum + ITEMS[i][1], 0);
+  const left = Math.max(0, cost - candy);
+  const craft = Math.min(Math.floor(meat / 5), Math.floor(berry / 10));
+  const now = Math.min(100, Math.floor(candy / cost * 100));
+  const plus = Math.min(100, Math.floor((candy + craft * 7.5) / cost * 100));
+
+  $('pct').textContent = now + '%';
+  $('barNow').style.width = now + '%';
+  $('barPlus').style.width = plus + '%';
+  $('bar').setAttribute('aria-valuenow', now);
+  $('goalText').textContent = left
+    ? `มี ${fmt(candy)} / ${fmt(cost)} candy ขาด ${fmt(left)} • วัตถุดิบที่มีคราฟได้ ${fmt(craft)} ถุง รวมแล้วประมาณ ${plus}% (แถบสีทอง)`
+    : `ครบแล้ว! แลกได้เลย ใช้ ${fmt(cost)} candy เหลือ ${fmt(candy - cost)} 🎉`;
+
+  const bags = RATES.map(r => Math.ceil(left / r));
+  const row = (label, f) => `<tr><td>${label}</td>${bags.map(b => `<td>${fmt(f(b))}</td>`).join('')}</tr>`;
+  $('need').innerHTML =
+    row('ถุงคริสต์มาสที่ต้องเปิด', b => b) +
+    row('เนื้อหมูป่าที่ขาด', b => Math.max(0, b * 5 - meat)) +
+    row('เบอร์รี่ป่าที่ขาด', b => Math.max(0, b * 10 - berry));
+}
+
+// ---------- Meat ----------
+function chips(boxId, inputId, values) {
+  $(boxId).innerHTML = values.map(v => `<button type="button" data-v="${v}">${v}</button>`).join('');
+  $(boxId).onclick = e => {
+    if (!e.target.dataset.v) return;
+    $(inputId).value = e.target.dataset.v;
+    split();
+  };
+}
+chips('meatChips', 'total', [15, 16, 17, 18, 19, 20]);
+chips('peopleChips', 'people', [3, 4, 5, 6, 7]);
+
+function split() {
+  const total = num('total'), people = num('people');
+  save('xmas-meat', { total: $('total').value, people: $('people').value });
+  for (const [box, input] of [['meatChips', 'total'], ['peopleChips', 'people']])
+    for (const b of $(box).children) b.setAttribute('aria-pressed', b.dataset.v === $(input).value);
+
+  if (!$('total').value || !people) {
+    $('split').textContent = 'เลือกจำนวนเนื้อและจำนวนคน';
+    $('splitNote').textContent = '';
+    return;
+  }
+  const each = Math.floor(total / people), rest = total % people;
+  $('split').textContent = rest
+    ? `${fmt(people - rest)} คน ได้ ${fmt(each)} ชิ้น, ${fmt(rest)} คน ได้ ${fmt(each + 1)} ชิ้น`
+    : `${fmt(people)} คน ได้คนละ ${fmt(each)} ชิ้น`;
+  $('splitNote').textContent = people <= 100
+    ? `(${Array.from({ length: people }, (_, i) => i < people - rest ? each : each + 1).join('-')})`
+    : '';
+}
+
+// ---------- Tabs, reset, เริ่มต้น ----------
+function show(tab) {
+  $('candy').hidden = tab !== 'candy';
+  $('meat').hidden = tab !== 'meat';
+  $('tabCandy').setAttribute('aria-pressed', tab === 'candy');
+  $('tabMeat').setAttribute('aria-pressed', tab === 'meat');
+}
+$('tabCandy').onclick = () => show('candy');
+$('tabMeat').onclick = () => show('meat');
+$('candy').addEventListener('input', calc);
+$('meat').addEventListener('input', split);
+$('resetCandy').onclick = () => {
+  ['haveCandy', 'haveMeat', 'haveBerry'].forEach(id => $(id).value = '');
+  boxes.forEach(b => b.checked = false);
+  calc();
+};
+$('resetMeat').onclick = () => {
+  $('total').value = $('people').value = '';
+  split();
+};
+
+const c = load('xmas-candy'), m = load('xmas-meat');
+$('haveCandy').value = c.candy || '';
+$('haveMeat').value = c.meat || '';
+$('haveBerry').value = c.berry || '';
+boxes.forEach(b => b.checked = (c.picked || []).includes(+b.value));
+$('total').value = m.total || '';
+$('people').value = m.people || '';
+calc();
+split();
+</script>
+</body>
+</html>
