@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500&family=Sarabun:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light;--bg:#f3f6f3;--card:#fff;--text:#1d2a23;--muted:#5d6b63;--line:#d5ded7;--red:#8c1c24;--green:#14452f;--gold:#d9a84e;--head:#14452f}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1f17;--card:#142c21;--text:#eef3ee;--muted:#a6b8ac;--line:#2b4a3a;--red:#a92a33;--green:#2c7452;--head:#e8c47c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1f17;--card:#142c21;--text:#eef3ee;--muted:#a6b8ac;--line:#2b4a3a;--red:#a92a33;--green:#2c7452;--head:#e8c47c}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Sarabun,sans-serif}
 header{background:var(--red);color:#fff;text-align:center;padding:24px 16px;border-bottom:8px solid transparent;border-image:repeating-linear-gradient(135deg,#fff 0 10px,var(--green) 10px 20px) 8}
@@ -48,10 +48,14 @@ th{background:var(--green);color:#fff;font-weight:600}
 .help div{position:absolute;right:0;bottom:calc(100% + 8px);width:230px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
 .help a{display:block;margin-top:8px;color:var(--head);font-weight:600}
 main{padding-bottom:80px}
+header{position:relative;padding-top:48px}
+#theme{position:absolute;top:12px;right:12px;width:32px;height:32px;padding:6px;background:none;border:0;color:#fff;opacity:.8}
+#theme:hover{opacity:1}
+#theme svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
-<header><h1>🎄 Xmas Event Helper</h1><p>by Pavlova Flower</p></header>
+<header><button type="button" id="theme"></button><h1>🎄 Xmas Event Helper</h1><p>by Pavlova Flower</p></header>
 <main>
 <nav>
   <button id="tabCandy" aria-pressed="true">🍬 Candy Calculator</button>
@@ -235,6 +239,21 @@ $('resetCandy').onclick = () => {
 $('resetMeat').onclick = () => {
   $('total').value = $('people').value = '';
   split();
+};
+
+const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('theme').innerHTML = t === 'dark' ? SUN : MOON;
+  $('theme').setAttribute('aria-label', t === 'dark' ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด');
+}
+setTheme(load('xmas-theme').theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  setTheme(t);
+  save('xmas-theme', { theme: t });
 };
 
 const c = load('xmas-candy'), m = load('xmas-meat');
